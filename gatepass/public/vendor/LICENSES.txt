@@ -1,0 +1,7 @@
+Third-party libraries bundled in /vendor
+
+qrcode.js       qrcode-generator 2.0.4   (c) Kazuhiko Arase     MIT License
+jsQR.js         jsQR 1.4.0               (c) Cosmo Wolfe        Apache License 2.0
+nacl-fast.min.js TweetNaCl.js 1.0.3      Dan Bernstein et al.   Unlicense / public domain
+
+The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.

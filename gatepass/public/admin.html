@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="robots" content="noindex">
+  <title>Admin · GatePass</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px">
+    <div class="brand"><i></i> GatePass · Admin</div>
+    <div class="row"><a class="muted" href="/">Home</a><a class="muted" href="/scan">Scanner</a><button class="ghost small" id="logout">Lock</button></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div class="grow"><label>Event ID (letters, digits, - or _)</label><input id="eventId" maxlength="40" placeholder="techfest"></div>
+      <div class="grow"><label>Event name (shown to guests)</label><input id="eventName" maxlength="100" placeholder="Tech Fest 2026"></div>
+    </div>
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><b id="st_total">0</b><span class="muted">tickets</span></div>
+      <div class="stat"><b id="st_in">0</b><span class="muted">checked in</span></div>
+      <div class="stat"><b id="st_bound">0</b><span class="muted">phones linked</span></div>
+      <div class="stat"><b id="st_flags">0</b><span class="muted">fraud flags</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>1 · Issue tickets</h3>
+    <p class="muted">One person per line: <span class="mono">Name, email</span> (email optional). Each guest gets a private link that turns their phone into the ticket.</p>
+    <textarea id="people" placeholder="Asha Rao, asha@example.com&#10;Ravi Das, ravi@example.com&#10;Meera Nair"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="issue">Create tickets</button>
+      <button class="ghost" id="copyLinks">Copy all links</button>
+      <button class="ghost" id="dlLinks">Download links CSV</button>
+      <span class="muted" id="issueMsg"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2 · Scanner setup</h3>
+    <p class="muted">Volunteers open this link (or scan the code with their camera) on their phone. It fills in the scanner key and event for them. <b>Share it only with volunteers.</b></p>
+    <div class="row" style="align-items:flex-start">
+      <div class="qrbox" style="width:180px"><canvas id="setupQr"></canvas></div>
+      <div class="grow">
+        <input id="setupLink" readonly class="mono">
+        <div class="row" style="margin-top:8px"><button class="ghost small" id="copySetup">Copy link</button><a class="btn small ghost" id="openSetup" target="_blank" rel="noopener">Open scanner</a></div>
+        <p class="muted" style="margin-top:10px">Issuer public key: <span class="mono" id="pubkey">…</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0">3 · Guests</h3>
+      <div class="row"><input id="filter" placeholder="Search name or email" style="width:220px"><button class="ghost" id="export">Export attendance CSV</button></div>
+    </div>
+    <div class="tablewrap" style="margin-top:10px">
+      <table><thead><tr><th>Name</th><th>Status</th><th>Check-in</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+    <p class="muted" id="emptyMsg" hidden>No tickets yet for this event.</p>
+  </div>
+
+  <div class="card">
+    <h3>4 · Fraud and conflict log</h3>
+    <p class="muted">Second scans, static QR codes on phone-linked tickets, cancelled tickets, wrong phones.</p>
+    <div class="tablewrap"><table><thead><tr><th>Time</th><th>What</th><th>Guest</th><th>Gate</th></tr></thead><tbody id="flags"></tbody></table></div>
+  </div>
+</div>
+
+<dialog id="login">
+  <h3>Admin key</h3>
+  <p class="muted">The <span class="mono">ADMIN_KEY</span> from <span class="mono">/etc/gatepass.env</span> on the server.</p>
+  <input id="keyInput" type="password" autocomplete="current-password" placeholder="Admin key">
+  <p class="muted" id="loginErr" style="color:var(--badfg)"></p>
+  <button id="loginBtn">Unlock</button>
+</dialog>
+
+<dialog id="qrDlg">
+  <h3 id="qrTitle">Static ticket</h3>
+  <div class="qrbox" style="width:min(80vw,340px)"><canvas id="qrCanvas"></canvas></div>
+  <p class="muted">Fallback QR. It is refused once the guest links their phone.</p>
+  <button class="ghost" id="qrClose">Close</button>
+</dialog>
+
+<script src="/vendor/qrcode.js"></script>
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

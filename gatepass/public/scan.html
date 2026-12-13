@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="robots" content="noindex">
+  <title>Scanner · GatePass</title>
+  <link rel="manifest" href="/manifest-scan.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="scan-body">
+  <div class="topbar">
+    <span class="dot" id="dot"></span><span class="muted" id="net">offline</span>
+    <span class="count" id="count" title="checked in / tickets">0 / 0</span>
+    <span class="chip blue" id="gatechip">Gate</span>
+    <span class="chip warn" id="pending" hidden>0 queued</span>
+    <span style="flex:1"></span>
+    <button class="ghost small" id="btnManual">Paste</button>
+    <button class="ghost small" id="btnSettings">Settings</button>
+  </div>
+  <div class="alertbar" id="alertbar" title="Tap to dismiss"></div>
+
+  <div class="stage">
+    <video id="video" playsinline muted></video>
+    <div class="frame"><div></div></div>
+    <div class="result" id="result">
+      <div class="big"></div><div class="name"></div><div class="sub"></div><div class="ms"></div>
+    </div>
+    <div class="result show" id="camOverlay" style="background:#000c;cursor:default">
+      <div class="big" style="font-size:1.6rem">Scanner</div>
+      <div class="sub" id="camMsg">Allow the camera to start scanning.</div>
+      <button id="btnCam" style="margin-top:16px">Start camera</button>
+    </div>
+  </div>
+
+  <div class="loglist" id="log"></div>
+
+  <dialog id="settings">
+    <h3>Scanner settings</h3>
+    <label>Scanner key</label><input id="s_key" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label>Event ID</label><input id="s_event" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label>This gate's name</label><input id="s_gate" maxlength="40">
+    <div class="row">
+      <div class="grow"><label>Gate number</label><input id="s_gateNo" type="number" min="1" value="1"></div>
+      <div class="grow"><label>Total gates</label><input id="s_gateCount" type="number" min="1" value="1"></div>
+    </div>
+    <p class="muted">With 2+ gates, a gate that is <b>offline</b> only admits tickets whose home gate is its own number, so two offline gates can never both let the same ticket in.</p>
+    <label>When online</label>
+    <select id="s_mode">
+      <option value="confirm">Confirm with server first (safest, ~0.2 s)</option>
+      <option value="instant">Instant: verify on this device, sync in background</option>
+    </select>
+    <label><input type="checkbox" id="s_strict">Only accept live phone tickets (reject static / printed QR)</label>
+    <label><input type="checkbox" id="s_sound">Sound and vibration</label>
+    <p class="muted mono" id="diag"></p>
+    <div class="row" style="margin-top:12px">
+      <button id="s_save">Save</button>
+      <button class="ghost" id="s_sync">Sync now</button>
+      <button class="ghost danger" id="s_clear">Clear local data</button>
+      <button class="ghost" id="s_close">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="manual">
+    <h3>Paste a QR code</h3>
+    <p class="muted">Useful for testing without a camera.</p>
+    <textarea id="m_text" placeholder="GP1.… or GP2.…"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="m_go">Check</button><button class="ghost" id="m_close">Close</button>
+    </div>
+  </dialog>
+
+  <script src="/vendor/nacl-fast.min.js"></script>
+  <script src="/vendor/jsQR.js"></script>
+  <script type="module" src="/js/scan.js"></script>
+</body>
+</html>
