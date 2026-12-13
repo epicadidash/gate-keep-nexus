@@ -1,7 +1,7 @@
 # GatePass: offline-first, un-screenshot-able event entry
 
-One Node app on one EC2 instance + one DynamoDB table. It serves the API **and** three web apps:
-
+One Node app on one EC2 instance + one DynamoDB table+ Cloudflare Https+ Lambda Functions + S3. It serves the API **and** three web apps:
+# URL: https://impaired-pos-bullet-secondary.trycloudflare.com
 | Page | Who | What it does |
 |---|---|---|
 | `/admin` | Organiser | Issue tickets, get the scanner setup link, live stats, cancel/reset tickets, fraud log, attendance CSV |
@@ -53,38 +53,7 @@ npm run dev          # in-memory DynamoDB emulator
 npm test             # 61 backend checks
 ```
 
-## B. Deploy on EC2
 
-### 1. DynamoDB table
-Console → DynamoDB → Create table: name **`GatePass`**, partition key **`ticketId`** (String), no sort key, on-demand. Note the **region**.
-
-### 2. IAM role for the instance
-IAM → Roles → Create role → *AWS service → EC2* → create → add inline policy from `deploy/iam-policy.json` (replace `REGION` and `ACCOUNT_ID`). Name it `gatepass-ec2`.
-
-### 3. Launch the instance
-Amazon Linux 2023, `t3.micro` (or `t4g.micro`), **same region as the table**, IAM instance profile = `gatepass-ec2`, security group: **SSH (22) from your IP only**. No web ports are needed when you use the tunnel.
-
-### 4. Upload and run
-```bash
-# on your computer
-scp -i yourkey.pem gatepass.zip ec2-user@EC2_PUBLIC_IP:~
-# on the instance
-sudo dnf install -y unzip
-unzip -q gatepass.zip && cd gatepass
-bash deploy/setup-ec2.sh
-```
-The script installs Node 20, runs `npm install`, generates the secrets in `/etc/gatepass.env`, starts the `gatepass` service, checks that DynamoDB is reachable, starts an HTTPS tunnel and prints:
-
-```
-Public URL   : https://something.trycloudflare.com
-Admin page   : https://something.trycloudflare.com/admin
-Admin key    : …        Scanner key : …
-```
-Run `bash deploy/show-urls.sh` any time to see them again. The quick-tunnel URL changes if the tunnel restarts, so start it once before the event and leave it running. For a permanent address, run with `--no-tunnel` and put any HTTPS reverse proxy (Caddy, nginx, ALB, CloudFront) in front of `localhost:3000`.
-
-> **HTTPS is required.** Browsers only allow the camera and secure phone keys on HTTPS pages.
-
----
 
 ## C. Running an event
 
